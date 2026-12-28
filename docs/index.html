@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PitchPulse Pro — 풋살 · 축구 앱 다운로드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #07110d; color: #f8fafc; min-height: 100vh;
+      display: flex; justify-content: center; padding: 28px 16px;
+    }
+    .wrap { width: 100%; max-width: 540px; }
+    .brand { color: #34d399; font-weight: 900; letter-spacing: 2px; font-size: 13px; }
+    h1 { margin: 6px 0 8px; font-size: 26px; }
+    .sub { color: #94a3b8; font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+    .card {
+      background: #13261f; border: 1px solid #234236; border-radius: 18px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; text-decoration: none; padding: 16px 18px; border-radius: 14px;
+      font-weight: 800; font-size: 15px; margin-bottom: 10px;
+    }
+    .btn-phone { background: #10b981; color: #04120c; }
+    .btn-watch { background: #06b6d4; color: #04120c; }
+    .meta { font-size: 12px; font-weight: 700; opacity: 0.85; }
+    h2 { margin: 0 0 10px; font-size: 15px; color: #34d399; }
+    ol { margin: 0; padding-left: 20px; color: #cbd5e1; font-size: 13px; line-height: 1.7; }
+    code { background: #07110d; padding: 2px 6px; border-radius: 6px; color: #f59e0b; word-break: break-all; }
+    .ver-pill {
+      display: inline-block; background: rgba(16,185,129,0.18); color: #34d399;
+      border: 1px solid rgba(52,211,153,0.4); border-radius: 999px;
+      padding: 4px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">PITCHPULSE PRO</div>
+    <h1>풋살 · 축구 트래커 앱 설치</h1>
+    <div class="ver-pill" id="verPill">최신 버전 불러오는 중...</div>
+    <div class="sub">안드로이드 스마트폰 &amp; 갤럭시 워치(Wear OS) 전용 설치 페이지입니다. 외부망(5G/LTE)에서도 언제든 최신 버전을 바로 내려받을 수 있습니다.</div>
+
+    <div class="card">
+      <h2>1. 최신 APK 바로 내려받기</h2>
+      <a class="btn btn-phone" id="phoneBtn" href="#">
+        <span>📱 스마트폰 앱 (Android)</span>
+        <span class="meta" id="phoneSize">불러오는 중</span>
+      </a>
+      <a class="btn btn-watch" id="watchBtn" href="#">
+        <span>⌚ 갤럭시 워치 앱 (Wear OS)</span>
+        <span class="meta" id="watchSize">불러오는 중</span>
+      </a>
+      <div id="notesBox" style="font-size:12px; color:#94a3b8; margin-top:6px; white-space:pre-line;"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 설치 및 자동 업데이트 설정 방법</h2>
+      <ol>
+        <li>위 <b>스마트폰 앱</b> 버튼을 눌러 APK를 다운로드 후 설치합니다. (<code>출처를 알 수 없는 앱 허용</code> 켜기)</li>
+        <li>앱 설치 후 하단 <code>동기화·설정 &gt; 프로그램 정보</code>에서 업데이트 주소에 아래 GitHub 저장소 주소를 입력해 두면 앞으로 새 버전이 나올 때마다 자동으로 업데이트 알림이 뜹니다!
+          <div style="margin-top:6px;"><code id="repoUrlCode">자동 감지 중...</code></div>
+        </li>
+        <li>갤럭시 워치(Wear OS 4+)는 <code>Bugjaeger</code> 앱 또는 PC 무선 ADB로 <code>PitchPulse-Watch.apk</code>를 전송해 설치하세요.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    // Automatically detects GitHub Pages owner & repo from URL (https://<owner>.github.io/<repo>/)
+    (async function() {
+      const host = location.hostname;
+      const parts = location.pathname.split('/').filter(Boolean);
+      let owner = 'eunyonglim', repo = 'pitchpulse';
+      if (host.endsWith('.github.io')) {
+        owner = host.replace('.github.io', '');
+        repo = parts[0] || 'pitchpulse';
+      }
+      // Or allow ?repo=owner/repo override
+      const qRepo = new URLSearchParams(location.search).get('repo');
+      if (qRepo && qRepo.includes('/')) {
+        [owner, repo] = qRepo.split('/');
+      }
+
+      if (!owner || !repo) {
+        document.getElementById('verPill').innerText = 'GitHub Pages 배포 후 자동 연결됩니다';
+        document.getElementById('repoUrlCode').innerText = 'https://github.com/내아이디/pitchpulse';
+        return;
+      }
+
+      const repoUrl = `https://github.com/${owner}/${repo}`;
+      document.getElementById('repoUrlCode').innerText = repoUrl;
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`);
+        const rel = await res.json();
+        document.getElementById('verPill').innerText = `최신 버전 ${rel.tag_name || ''} · ${(rel.published_at || '').slice(0, 10)}`;
+        document.getElementById('notesBox').innerText = rel.body || '';
+        const assets = rel.assets || [];
+        const phone = assets.find(a => a.name.toLowerCase().includes('phone') && a.name.endsWith('.apk'));
+        const watch = assets.find(a => a.name.toLowerCase().includes('watch') && a.name.endsWith('.apk'));
+        if (phone) {
+          document.getElementById('phoneBtn').href = phone.browser_download_url;
+          document.getElementById('phoneSize').innerText = (phone.size / 1048576).toFixed(2) + ' MB';
+        }
+        if (watch) {
+          document.getElementById('watchBtn').href = watch.browser_download_url;
+          document.getElementById('watchSize').innerText = (watch.size / 1048576).toFixed(2) + ' MB';
+        }
+      } catch (e) {
+        document.getElementById('verPill').innerText = 'GitHub 릴리즈를 먼저 올려주세요';
+      }
+    })();
+  </script>
+</body>
+</html>
